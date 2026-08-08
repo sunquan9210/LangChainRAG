@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     # ===== 系统 =====
     environment: str = "development"
     port: int = 8000
+    # CORS 允许的来源白名单（逗号分隔）。开发默认允许前端 dev server。
+    # 注意：不能与 allow_credentials=True 同时使用 "*"，浏览器规范禁止该组合。
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # ===== 数据路径 =====
     database_url: str = "sqlite:///./data/app.db"
@@ -74,6 +77,46 @@ class Settings(BaseSettings):
     def abs_upload_dir(self) -> str:
         """上传目录绝对路径。"""
         return str((BASE_DIR / self.upload_dir).resolve())
+
+    def validate_secure_config(self) -> None:
+        """启动自检：检测是否仍在使用默认/弱配置，若是则拒绝启动。
+
+        大白话解释：
+        - 如果 .env 漏配 JWT 密钥，系统会悄悄用公开的默认值运行，
+          任何人都能伪造管理员令牌。这里在启动时强制检查，逼着配置到位。
+        - 注意：管理员密码 admin/123456 是项目明确需求，只打印提醒不拦截启动。
+        - 注意：测试环境（TESTING=1）跳过此校验，纯逻辑测试不真正调用外部 API。
+        """
+        import os
+
+        if os.environ.get("TESTING") == "1":
+            return
+
+        # JWT 密钥：检测是否还是公开默认值/为空/过短
+        weak_jwt_values = {"", "please-change-me", "please-change-me-to-a-long-random-secret-key", "your-secret-key", "secret", "changeme"}
+        if self.jwt_secret_key in weak_jwt_values or len(self.jwt_secret_key) < 32:
+            raise RuntimeError(
+                "安全配置错误：JWT_SECRET_KEY 仍在使用默认值或长度不足 32 字符，容易被伪造令牌。\n"
+                "请在 backend/.env 中设置一个足够长的随机密钥。生成方法：\n"
+                "  python -c \"import secrets; print(secrets.token_hex(32))\""
+            )
+        # 管理员密码：项目需求固定为 admin/123456，仅打印安全提醒（不拦截启动）
+        if self.admin_password == "123456":
+            import logging
+
+            logging.getLogger(__name__).warning(
+                "安全提醒：管理员仍在使用默认密码 123456。"
+                "（项目需求固定此密码；若部署到公网，请在 .env 中修改 ADMIN_PASSWORD）"
+            )
+        # API 密钥：检测是否还是占位符
+        for key_name, key_value in (
+            ("DEEPSEEK_API_KEY", self.deepseek_api_key),
+            ("ZHIPU_API_KEY", self.zhipu_api_key),
+        ):
+            if key_value and key_value.startswith("sk-your"):
+                raise RuntimeError(
+                    f"安全配置错误：{key_name} 仍是占位符，请填入真实 API 密钥。"
+                )
 
 
 @lru_cache

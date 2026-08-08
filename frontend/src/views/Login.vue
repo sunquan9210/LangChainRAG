@@ -25,8 +25,6 @@
         <span>还没有账号？</span>
         <router-link to="/register">立即注册</router-link>
       </div>
-
-      <div class="admin-tip">管理员账号：admin ｜ 密码：123456</div>
     </div>
   </div>
 </template>
@@ -115,14 +113,5 @@ const submit = async () => {
   color: #409eff;
   text-decoration: none;
   font-weight: 600;
-}
-.admin-tip {
-  margin-top: 20px;
-  padding: 10px;
-  text-align: center;
-  font-size: 12px;
-  color: #9ca3af;
-  background: #f5f7fa;
-  border-radius: 8px;
 }
 </style>

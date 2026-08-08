@@ -6,7 +6,10 @@ import sys
 # 关键：在导入应用前设置环境变量，让测试用独立的内存数据库
 os.environ["DATABASE_URL"] = "sqlite:///./data/test_app.db"
 os.environ["CHROMA_DIR"] = "./data/test_chroma"
-os.environ["JWT_SECRET_KEY"] = "test-secret-key"
+# 测试用 JWT 密钥：足够长（≥32字符），通过安全自检
+os.environ["JWT_SECRET_KEY"] = "test-secret-key-0123456789-abcdefghijklmnopqrstuvwxyz"
+# 测试环境禁用安全自检（不校验 API key），因为纯逻辑测试不真正调用外部 API
+os.environ["TESTING"] = "1"
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 

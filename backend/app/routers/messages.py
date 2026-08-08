@@ -49,10 +49,17 @@ async def stream_message(
             ):
                 yield _sse(event)
         except Exception as e:
-            # 兜底：流式过程中的异常（如权限错误）转成 SSE error 事件
+            # 兜底：流式过程中的异常转成 SSE error 事件
+            # 业务错误（如权限不足、会话不存在）可以给用户具体提示；
+            # 其他未知异常只给通用提示，细节记服务端日志（避免泄露内部信息）
             logger.exception("SSE 流式问答异常")
-            msg = getattr(e, "message", None) or str(e)
-            yield _sse({"type": "error", "message": msg[:200]})
+            from app.core.exceptions import BusinessError
+
+            if isinstance(e, BusinessError):
+                msg = e.message
+            else:
+                msg = "服务暂时不可用，请稍后重试"
+            yield _sse({"type": "error", "message": msg})
 
     return StreamingResponse(
         event_generator(),

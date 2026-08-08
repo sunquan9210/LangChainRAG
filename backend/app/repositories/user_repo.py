@@ -50,15 +50,3 @@ class UserRepository:
         db.commit()
         db.refresh(user)
         return user
-
-    @staticmethod
-    def list_users(db: Session, page: int = 1, page_size: int = 20, keyword: str | None = None):
-        """用户列表（管理页用，分页 + 可选按用户名搜索）。"""
-        query = select(User)
-        if keyword:
-            query = query.where(User.username.like(f"%{keyword}%"))
-        total = len(db.scalars(query).all())
-        users = db.scalars(
-            query.order_by(User.id.desc()).offset((page - 1) * page_size).limit(page_size)
-        ).all()
-        return users, total

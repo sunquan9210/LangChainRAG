@@ -39,12 +39,6 @@ class ConversationRepository:
         return convs, total
 
     @staticmethod
-    def touch(db: Session, conv: Conversation) -> None:
-        """更新会话最后活跃时间（触发 onupdate）。"""
-        conv.updated_at = func.now()
-        db.commit()
-
-    @staticmethod
     def rename(db: Session, conv: Conversation, title: str) -> Conversation:
         """重命名会话。"""
         conv.title = title

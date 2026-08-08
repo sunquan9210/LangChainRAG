@@ -68,12 +68,6 @@ class ConversationService:
         return MessageRepository.list_by_conversation(db, conv.id, before_id, page_size)
 
     @staticmethod
-    def load_history_for_rag(db: Session, conv_id: int, user_id: int, limit: int = 20) -> list[Message]:
-        """取最近 N 条消息，用于注入大模型上下文（RAG 问答时调用）。"""
-        conv = ConversationService._get_owned(db, conv_id, user_id)
-        return MessageRepository.load_recent_history(db, conv.id, limit)
-
-    @staticmethod
     def update_title_from_first_question(db: Session, conv_id: int, first_question: str) -> None:
         """用第一条提问生成会话标题（截取前 30 字）。"""
         title = first_question.strip().replace("\n", " ")[:30]

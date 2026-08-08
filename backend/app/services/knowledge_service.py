@@ -7,7 +7,6 @@
 - 真正把文件变成 AI 知识的是 ingest_service（后台加工车间）。
 """
 import os
-import shutil
 from pathlib import Path
 
 from sqlalchemy.orm import Session
@@ -45,6 +44,15 @@ class KnowledgeService:
             )
         if size == 0:
             raise BusinessError("文件内容为空", ErrorCodes.FILE_TYPE_UNSUPPORTED)
+
+        # 校验文件真实类型（防改名伪装：如把 exe 改名成 pdf）
+        from app.utils.helpers import verify_file_signature
+
+        if not verify_file_signature(content, file_type):
+            raise BusinessError(
+                "文件内容与扩展名不符，疑似伪装文件，已拒绝",
+                ErrorCodes.FILE_TYPE_UNSUPPORTED,
+            )
 
         # 保存到磁盘（随机文件名防冲突/穿越）
         os.makedirs(settings.abs_upload_dir, exist_ok=True)

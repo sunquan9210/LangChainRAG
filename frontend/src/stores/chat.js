@@ -10,11 +10,6 @@ export const useChatStore = defineStore('chat', {
     hasMore: true
   }),
 
-  getters: {
-    // 最后一条 AI 消息（流式更新时用它）
-    lastAssistantMsg: (state) => state.messages[state.messages.length - 1]
-  },
-
   actions: {
     // 清空（切换会话时调用）
     reset() {

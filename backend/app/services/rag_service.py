@@ -177,7 +177,7 @@ class RagService:
 
         except Exception as e:
             logger.exception("RAG 生成失败")
-            # 生成失败：落库标记失败
+            # 生成失败：落库标记失败（异常细节只记服务端日志，不返回给前端）
             MessageRepository.create(
                 db,
                 conversation_id,
@@ -186,4 +186,4 @@ class RagService:
                 "回答生成失败，请稍后重试",
                 status="failed",
             )
-            yield {"type": "error", "message": f"回答生成失败：{str(e)[:120]}"}
+            yield {"type": "error", "message": "回答生成失败，请稍后重试"}

@@ -16,7 +16,12 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """应用生命周期：启动时初始化（建表 + 种子管理员 + 向量环境）。"""
+    """应用生命周期：启动时初始化（安全自检 + 建表 + 种子管理员 + 向量环境）。"""
+    # 安全自检：JWT 密钥过弱/占位符时拒绝启动
+    from app.core.config import settings
+
+    settings.validate_secure_config()
+
     create_tables()
     from app.core.database import SessionLocal
     from app.services.auth_service import AuthService
@@ -40,6 +45,8 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     """创建 FastAPI 应用实例。"""
+    from app.core.config import settings  # noqa: F401  在函数内导入，避免循环依赖
+
     app = FastAPI(
         title="电商知识库问答系统 API",
         description="基于 LangChain 的 RAG 企业级知识库问答系统后端",
@@ -47,10 +54,11 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    # CORS：允许前端开发服务器跨域访问
+    # CORS：允许的来源白名单（从配置读取，避免 "*" + credentials 的非法组合）
+    allowed_origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],  # 开发阶段放开；生产可收紧为指定域名
+        allow_origins=allowed_origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],

@@ -10,7 +10,7 @@
 
     <template v-else>
       <!-- 消息列表 -->
-      <div ref="msgListRef" class="msg-list" @scroll="onScroll">
+      <div ref="msgListRef" class="msg-list">
         <div v-if="chatStore.loadingHistory" class="msg-loading">
           <el-icon class="is-loading"><Loading /></el-icon>&nbsp;正在加载历史消息...
         </div>
@@ -186,13 +186,6 @@ const handleCitationClick = (num) => {
   if (citation) {
     citationTarget.value = citation
     citationDialog.value = true
-  }
-}
-
-// 滚动到顶部加载更早的历史（简化：M5 完善分页）
-const onScroll = () => {
-  if (msgListRef.value && msgListRef.value.scrollTop < 50 && chatStore.hasMore) {
-    // 此处简化处理，完整向上分页在 M5 完善
   }
 }
 </script>

@@ -10,7 +10,7 @@
   按"和问题的相关程度"重新打分排一遍，取最相关的几个。
 """
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from app.core.config import settings
 from app.core.database import SessionLocal

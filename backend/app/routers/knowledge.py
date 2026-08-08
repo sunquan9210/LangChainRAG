@@ -19,12 +19,16 @@ router = APIRouter(prefix="/api/knowledge", tags=["知识库"])
 
 
 @router.post("/upload")
-async def upload_document(
+def upload_document(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     admin: User = Depends(get_current_admin),
 ):
-    """上传文档（仅管理员）。上传后自动进入后台处理（解析→切片→向量化）。"""
+    """上传文档（仅管理员）。上传后自动进入后台处理（解析→切片→向量化）。
+
+    注意：用普通 def 而不是 async def——读取文件是同步阻塞操作，
+    普通 def 会让 FastAPI 自动丢到线程池执行，避免卡住事件循环。
+    """
     doc = KnowledgeService.upload_document(db, file)
     # 触发后台入库任务
     run_ingest_in_background(doc.id)

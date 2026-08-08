@@ -8,7 +8,7 @@
   [{heading: 所属标题, page: 页码, text: 内容}]，方便后续分块统一处理。
 """
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass
