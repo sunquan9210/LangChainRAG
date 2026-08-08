@@ -1,0 +1,32 @@
+# ===== LangChain 框架 =====
+langchain==0.3.30
+langchain-openai==0.2.14
+langchain-community==0.3.31
+
+# ===== Web 框架 =====
+fastapi==0.141.1
+uvicorn[standard]==0.52.1
+python-multipart==0.0.32
+
+# ===== 数据库 =====
+sqlalchemy==2.0.51
+pydantic-settings==2.15.0
+
+# ===== 认证 =====
+python-jose[cryptography]==3.5.0
+bcrypt==5.0.0
+
+# ===== 向量数据库 =====
+chromadb==1.5.9
+
+# ===== 检索 =====
+jieba==0.42.1
+rank-bm25==0.2.2
+
+# ===== 文档解析 =====
+pymupdf==1.28.2
+python-docx==1.2.0
+
+# ===== 测试 =====
+pytest==9.1.1
+httpx==0.28.1

@@ -1,0 +1,66 @@
+/* ===== 全局样式 ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  color: #1f2937;
+  background: #f5f7fa;
+}
+
+/* 引用角标样式 */
+.ref-sup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  margin: 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: #409eff;
+  border-radius: 9px;
+  cursor: pointer;
+  vertical-align: super;
+  transition: background 0.2s;
+}
+.ref-sup:hover {
+  background: #337ecc;
+}
+
+/* 引用卡片 */
+.citation-card {
+  max-width: 360px;
+  font-size: 13px;
+}
+.citation-card__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #409eff;
+}
+.citation-card__meta {
+  margin-bottom: 6px;
+  color: #909399;
+  font-size: 12px;
+}
+.citation-card__snippet {
+  padding: 8px;
+  background: #f5f7fa;
+  border-radius: 6px;
+  color: #4b5563;
+  line-height: 1.6;
+  max-height: 160px;
+  overflow-y: auto;
+}
