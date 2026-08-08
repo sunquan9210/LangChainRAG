@@ -39,12 +39,53 @@ SYSTEM_PROMPT = """你是某电商平台的商品知识库智能客服。你的�
 6. 回答使用简体中文，条理清晰，可适当使用列表。"""
 
 
+class MockLLM:
+    """模拟大模型：压测/离线演示用，不真正调用外部 API。
+
+    大白话解释：
+    - 真实环境里问答要调 DeepSeek，会花钱、会被限流。
+    - Mock 模式用一个本地"假模型"替代：它不真懂语义，但会按真实模型的
+      接口形状（astream 逐片段产出、回答带 [n] 引用标记）工作，
+      这样压测时整条链路（检索→组装→SSE 流式→引用解析）被完整测到。
+    - 外部 API 是压测的"干扰项"，mock 掉它才能专注测系统自身并发能力。
+    """
+
+    def __init__(self, delay_ms: int = 50):
+        # 模拟每个 token 之间的微小延迟（模拟真实网络/生成耗时）
+        self.delay_seconds = delay_ms / 1000
+
+    async def astream(self, messages: list):
+        """异步逐片段产出模拟回答（与 ChatOpenAI.astream 接口形状一致）。"""
+        # 模拟回答：带引用标记，供引用解析链路复用
+        mock_answer = (
+            "根据知识库资料，该商品支持相关功能[1]。"
+            "这是一条模拟回答，用于压力测试时验证系统自身的并发能力[2]。"
+            "实际使用时将由大模型基于检索到的知识库内容生成真实回答。"
+        )
+        # 按 2-3 个字符切分，模拟流式逐字输出
+        for i in range(0, len(mock_answer), 3):
+            piece = mock_answer[i : i + 3]
+            if self.delay_seconds > 0:
+                await asyncio.sleep(self.delay_seconds)
+            # 模拟 LangChain AIMessageChunk 结构
+            yield type("Chunk", (), {"content": piece})()
+
+
 class RagService:
     """RAG 问答编排。"""
 
     @staticmethod
     def _get_llm() -> ChatOpenAI:
-        """获取 DeepSeek 对话模型实例（校验 key 已配置）。"""
+        """获取对话模型实例。mock 模式返回本地假模型，否则返回 DeepSeek。
+
+        大白话解释：
+        - 压测/离线演示时（MOCK_EXTERNAL_API=true），不花钱调 DeepSeek，
+          改用 MockLLM 假模型，专注测系统自身。
+        - 正常模式返回 ChatOpenAI（DeepSeek），并校验 key 已配置。
+        """
+        if settings.mock_external_api:
+            return MockLLM()
+
         if not settings.deepseek_api_key or settings.deepseek_api_key.startswith("sk-your"):
             raise BusinessError(
                 "尚未配置 DEEPSEEK_API_KEY，请在 backend/.env 中填入 DeepSeek 的 API 密钥。"

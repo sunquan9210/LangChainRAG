@@ -11,6 +11,8 @@ import threading
 import time
 from collections import defaultdict, deque
 
+from app.core.config import settings
+
 
 class SlidingWindowRateLimiter:
     """基于滑动窗口的内存限流器。"""
@@ -36,6 +38,9 @@ class SlidingWindowRateLimiter:
         import os
 
         if os.environ.get("TESTING") == "1":
+            return True
+        # 配置开关：压测时关闭限流（否则同 IP 限流会干扰并发结果）
+        if not settings.rate_limit_enabled:
             return True
 
         now = time.time()

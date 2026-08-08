@@ -26,6 +26,11 @@ class Settings(BaseSettings):
     # CORS 允许的来源白名单（逗号分隔）。开发默认允许前端 dev server。
     # 注意：不能与 allow_credentials=True 同时使用 "*"，浏览器规范禁止该组合。
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    # Mock 外部 API 模式：为 true 时不调用 DeepSeek/智谱，用本地假数据。
+    # 用途：压力测试（零成本、不被 API 限流干扰）+ 离线演示（不消耗 API 额度）。
+    mock_external_api: bool = False
+    # 是否启用登录/注册 IP 限流。压力测试时建议设为 false（否则同 IP 限流会干扰并发）。
+    rate_limit_enabled: bool = True
 
     # ===== 数据路径 =====
     database_url: str = "sqlite:///./data/app.db"

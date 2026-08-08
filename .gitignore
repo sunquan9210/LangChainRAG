@@ -26,3 +26,6 @@ Thumbs.db
 
 # ===== 本地工具配置（不上传）=====
 .claude/
+
+# ===== 压测临时文件 =====
+stress_test/__pycache__/
