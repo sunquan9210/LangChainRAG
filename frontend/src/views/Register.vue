@@ -1,37 +1,58 @@
 <template>
   <div class="auth-page">
-    <div class="auth-card">
-      <div class="auth-title">
-        <span class="auth-logo">📝</span>
-        <h2>注册账号</h2>
-        <p>创建你的问答系统账号</p>
+    <!-- 左侧品牌区 -->
+    <aside class="auth-brand">
+      <div class="brand-inner">
+        <div class="brand-logo">
+          <span class="brand-mark">🛒</span>
+          <span class="brand-name">知识库问答</span>
+        </div>
+        <h1 class="brand-title">创建账号<br />开始智能问答</h1>
+        <p class="brand-desc">
+          注册后即可向商品知识库提问，回答自动标注引用来源，方便查证。
+        </p>
+        <div class="brand-feats">
+          <span class="feat-chip">RAG 检索增强</span>
+          <span class="feat-chip">引用溯源</span>
+          <span class="feat-chip">多会话历史</span>
+        </div>
       </div>
+    </aside>
 
-      <el-form ref="formRef" :model="form" :rules="rules" size="large" @keyup.enter="submit">
-        <el-form-item prop="username">
-          <el-input v-model="form.username" placeholder="用户名（3-50字符）" :prefix-icon="User" />
-        </el-form-item>
-        <el-form-item prop="nickname">
-          <el-input v-model="form.nickname" placeholder="昵称（可选）" :prefix-icon="Postcard" />
-        </el-form-item>
-        <el-form-item prop="password">
-          <el-input v-model="form.password" type="password" placeholder="密码（至少6位）" :prefix-icon="Lock" show-password />
-        </el-form-item>
-        <el-form-item prop="confirmPassword">
-          <el-input v-model="form.confirmPassword" type="password" placeholder="确认密码" :prefix-icon="Lock" show-password />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" class="submit-btn" :loading="loading" @click="submit">
-            注 册
-          </el-button>
-        </el-form-item>
-      </el-form>
+    <!-- 右侧表单区 -->
+    <main class="auth-form-wrap">
+      <div class="auth-card">
+        <div class="auth-title">
+          <h2>创建账号</h2>
+          <p>几秒钟即可完成注册</p>
+        </div>
 
-      <div class="auth-footer">
-        <span>已有账号？</span>
-        <router-link to="/login">去登录</router-link>
+        <el-form ref="formRef" :model="form" :rules="rules" size="large" @keyup.enter="submit">
+          <el-form-item prop="username">
+            <el-input v-model="form.username" placeholder="用户名（3-50字符）" :prefix-icon="User" />
+          </el-form-item>
+          <el-form-item prop="nickname">
+            <el-input v-model="form.nickname" placeholder="昵称（可选）" :prefix-icon="Postcard" />
+          </el-form-item>
+          <el-form-item prop="password">
+            <el-input v-model="form.password" type="password" placeholder="密码（至少6位）" :prefix-icon="Lock" show-password />
+          </el-form-item>
+          <el-form-item prop="confirmPassword">
+            <el-input v-model="form.confirmPassword" type="password" placeholder="确认密码" :prefix-icon="Lock" show-password />
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" class="submit-btn" :loading="loading" @click="submit">
+              注册
+            </el-button>
+          </el-form-item>
+        </el-form>
+
+        <div class="auth-footer">
+          <span>已有账号？</span>
+          <router-link to="/login" class="auth-link">去登录</router-link>
+        </div>
       </div>
-    </div>
+    </main>
   </div>
 </template>
 
@@ -90,46 +111,124 @@ const submit = async () => {
 .auth-page {
   height: 100%;
   display: flex;
+  background: var(--color-paper-0);
+}
+
+.auth-brand {
+  flex: 1;
+  display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #409eff 0%, #1f6feb 50%, #0f3d91 100%);
+  padding: var(--space-12);
+  background:
+    radial-gradient(ellipse at 20% 20%, oklch(92% 0.05 260 / 0.4), transparent 50%),
+    radial-gradient(ellipse at 80% 80%, oklch(95% 0.04 255 / 0.5), transparent 50%),
+    var(--color-paper-1);
+  border-right: var(--rule-hair);
+}
+.brand-inner {
+  max-width: 420px;
+}
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-12);
+}
+.brand-mark {
+  font-size: 28px;
+}
+.brand-name {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-ink-1);
+  letter-spacing: -0.01em;
+}
+.brand-title {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-ink-1);
+  margin-bottom: var(--space-6);
+}
+.brand-desc {
+  font-size: var(--text-base);
+  line-height: 1.7;
+  color: var(--color-ink-2);
+  margin-bottom: var(--space-8);
+}
+.brand-feats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.feat-chip {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-full);
+}
+
+.auth-form-wrap {
+  width: 440px;
+  min-width: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8);
+  background: var(--color-paper-0);
 }
 .auth-card {
-  width: 400px;
-  padding: 40px 36px;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  width: 100%;
+  max-width: 360px;
 }
 .auth-title {
-  text-align: center;
-  margin-bottom: 28px;
-}
-.auth-logo {
-  font-size: 40px;
+  margin-bottom: var(--space-8);
 }
 .auth-title h2 {
-  margin-top: 12px;
-  font-size: 20px;
-  color: #1f2937;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-ink-1);
+  margin-bottom: var(--space-2);
 }
 .auth-title p {
-  margin-top: 6px;
-  font-size: 13px;
-  color: #9ca3af;
+  font-size: var(--text-sm);
+  color: var(--color-ink-3);
 }
 .submit-btn {
   width: 100%;
+  height: 44px;
+  font-weight: 600;
 }
 .auth-footer {
-  margin-top: 16px;
+  margin-top: var(--space-6);
   text-align: center;
-  font-size: 14px;
-  color: #6b7280;
+  font-size: var(--text-sm);
+  color: var(--color-ink-3);
 }
-.auth-footer a {
-  color: #409eff;
+.auth-link {
+  color: var(--color-accent);
   text-decoration: none;
   font-weight: 600;
+  margin-left: var(--space-1);
+}
+.auth-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .auth-brand {
+    display: none;
+  }
+  .auth-form-wrap {
+    width: 100%;
+    min-width: 0;
+  }
 }
 </style>

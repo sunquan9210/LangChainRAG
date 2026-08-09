@@ -1,0 +1,111 @@
+/* Hallmark · Element Plus 主题覆盖
+ * 让 Element Plus 组件融入 Cobalt 设计系统（替换默认蓝色为设计 token）
+ */
+
+:root {
+  /* ===== Element Plus 主色映射到我们的 token ===== */
+  --el-color-primary: var(--color-accent);
+  --el-color-primary-light-3: oklch(65% 0.18 260);
+  --el-color-primary-light-5: oklch(75% 0.14 260);
+  --el-color-primary-light-7: oklch(85% 0.09 260);
+  --el-color-primary-light-8: oklch(90% 0.06 260);
+  --el-color-primary-light-9: oklch(95% 0.05 255);
+  --el-color-primary-dark-2: var(--color-accent-hover);
+
+  /* ===== 背景与文字 ===== */
+  --el-bg-color: var(--color-paper-0);
+  --el-bg-color-overlay: oklch(99% 0.004 250);
+  --el-fill-color-blank: oklch(99% 0.004 250);
+  --el-fill-color-light: var(--color-paper-2);
+  --el-fill-color: var(--color-paper-3);
+
+  --el-text-color-primary: var(--color-ink-1);
+  --el-text-color-regular: var(--color-ink-2);
+  --el-text-color-secondary: var(--color-ink-3);
+  --el-text-color-placeholder: oklch(72% 0.012 255);
+
+  /* ===== 边框 ===== */
+  --el-border-color: var(--color-border);
+  --el-border-color-light: var(--color-border);
+  --el-border-color-lighter: oklch(92% 0.01 250);
+  --el-border-radius-base: var(--radius-md);
+
+  /* ===== 字体 ===== */
+  --el-font-family: var(--font-body);
+  --el-font-size-base: 14px;
+
+  /* ===== 阴影 ===== */
+  --el-box-shadow-light: var(--shadow-md);
+  --el-box-shadow: var(--shadow-lg);
+}
+
+/* 表单控件圆角统一 */
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper,
+.el-button {
+  border-radius: var(--radius-md) !important;
+}
+
+/* 按钮更精致的形态 */
+.el-button--primary {
+  font-weight: 600;
+  box-shadow: 0 1px 2px oklch(20% 0.02 255 / 0.1);
+}
+.el-button--primary:not(.is-disabled):hover {
+  transform: translateY(-1px);
+}
+
+/* 卡片圆角 + 阴影更细腻 */
+.el-card {
+  border-radius: var(--radius-lg) !important;
+  border-color: var(--color-border) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+/* 弹窗/抽屉圆角 */
+.el-dialog,
+.el-drawer {
+  border-radius: var(--radius-lg) !important;
+  overflow: hidden;
+}
+
+/* 消息提示用更柔和的方式 */
+.el-message {
+  border-radius: var(--radius-full) !important;
+  border-color: var(--color-border) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+/* 表格去除生硬边框，保留清爽横线 */
+.el-table {
+  --el-table-border-color: oklch(94% 0.008 250);
+  --el-table-header-bg-color: var(--color-paper-1);
+  --el-table-row-hover-bg-color: var(--color-paper-2);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+/* 菜单项圆角过渡 */
+.el-menu-item {
+  border-radius: var(--radius-md);
+  margin: 2px 6px;
+}
+.el-menu-item.is-active {
+  background: var(--color-accent-soft) !important;
+  color: var(--color-accent) !important;
+}
+
+/* 标签页更精致 */
+.el-tabs__item.is-active {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+.el-tabs__active-bar {
+  background-color: var(--color-accent);
+}
+
+/* 分页 */
+.el-pagination.is-background .el-pager li.is-active {
+  background-color: var(--color-accent);
+}

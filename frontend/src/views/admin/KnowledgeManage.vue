@@ -274,29 +274,38 @@ onMounted(() => {
 
 <style scoped>
 .knowledge-manage {
-  padding: 16px;
+  padding: var(--space-6);
 }
 .stats-row {
-  margin-bottom: 16px;
+  margin-bottom: var(--space-6);
 }
 .stat-card {
   text-align: center;
+  border-radius: var(--radius-lg) !important;
+  transition: transform var(--dur-normal) var(--ease-out), box-shadow var(--dur-normal) var(--ease-out);
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md) !important;
 }
 .stat-value {
   font-size: 28px;
   font-weight: 700;
-  color: #409eff;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 .stat-label {
   margin-top: 4px;
   font-size: 13px;
-  color: #909399;
+  color: var(--color-ink-3);
 }
 .card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-weight: 600;
+  color: var(--color-ink-1);
 }
 .header-actions {
   display: flex;
@@ -305,7 +314,7 @@ onMounted(() => {
 }
 .upload-tip {
   font-size: 12px;
-  color: #909399;
+  color: var(--color-ink-3);
 }
 .filter-bar {
   display: flex;
@@ -323,14 +332,15 @@ onMounted(() => {
   gap: 12px;
 }
 .chunk-item {
-  border-radius: 8px;
+  border-radius: var(--radius-md);
+  border: var(--rule-hair);
 }
 .chunk-meta {
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: 12px;
-  color: #909399;
+  color: var(--color-ink-3);
   margin-bottom: 8px;
 }
 .chunk-len {
@@ -339,7 +349,7 @@ onMounted(() => {
 .chunk-content {
   font-size: 13px;
   line-height: 1.7;
-  color: #4b5563;
+  color: var(--color-ink-2);
   white-space: pre-wrap;
 }
 .chunk-pagination {

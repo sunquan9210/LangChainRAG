@@ -1,21 +1,21 @@
 <template>
   <div class="chat-layout">
-    <!-- 顶部导航栏 -->
+    <!-- 顶部导航 -->
     <header class="chat-header">
       <div class="header-left">
         <span class="logo">🛒</span>
-        <span class="app-name">电商知识库问答</span>
+        <span class="app-name">知识库问答</span>
       </div>
       <div class="header-right">
-        <!-- 管理员专属入口 -->
-        <el-button v-if="userStore.isAdmin" link type="primary" @click="$router.push('/admin')">
-          <el-icon><Setting /></el-icon>&nbsp;知识库管理
+        <el-button v-if="userStore.isAdmin" link type="primary" class="admin-link" @click="$router.push('/admin')">
+          <el-icon><Setting /></el-icon>
+          <span>知识库管理</span>
         </el-button>
-        <el-dropdown @command="handleCommand">
+        <el-dropdown trigger="click" @command="handleCommand">
           <span class="user-trigger">
             <el-avatar :size="30" class="user-avatar">{{ userStore.nickname.slice(0, 1) }}</el-avatar>
             <span class="user-name">{{ userStore.nickname }}</span>
-            <el-icon><ArrowDown /></el-icon>
+            <el-icon class="user-caret"><ArrowDown /></el-icon>
           </span>
           <template #dropdown>
             <el-dropdown-menu>
@@ -27,7 +27,7 @@
       </div>
     </header>
 
-    <!-- 主体内容 -->
+    <!-- 主体 -->
     <main class="chat-main">
       <router-view />
     </main>
@@ -61,7 +61,6 @@ import { authApi } from '@/api/auth'
 const router = useRouter()
 const userStore = useUserStore()
 
-// 修改密码
 const pwdVisible = ref(false)
 const pwdLoading = ref(false)
 const pwdFormRef = ref(null)
@@ -112,42 +111,63 @@ const submitPassword = async () => {
   align-items: center;
   justify-content: space-between;
   height: 56px;
-  padding: 0 20px;
-  background: #fff;
-  border-bottom: 1px solid #e5e7eb;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  padding: 0 var(--space-6);
+  background: oklch(99% 0.004 250 / 0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: var(--rule-hair);
+  position: relative;
+  z-index: 10;
 }
 .header-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
 }
 .logo {
   font-size: 22px;
 }
 .app-name {
-  font-size: 18px;
+  font-size: var(--text-lg);
   font-weight: 700;
-  color: #1f2937;
+  letter-spacing: -0.01em;
+  color: var(--color-ink-1);
 }
 .header-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-6);
+}
+.admin-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
 }
 .user-trigger {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-full);
+  transition: background var(--dur-fast) var(--ease-out);
   outline: none;
 }
+.user-trigger:hover {
+  background: var(--color-paper-2);
+}
 .user-avatar {
-  background: #409eff;
+  background: var(--color-accent);
+  font-weight: 600;
 }
 .user-name {
-  font-size: 14px;
-  color: #374151;
+  font-size: var(--text-sm);
+  color: var(--color-ink-1);
+  font-weight: 500;
+}
+.user-caret {
+  color: var(--color-ink-3);
+  font-size: 12px;
 }
 .chat-main {
   flex: 1;

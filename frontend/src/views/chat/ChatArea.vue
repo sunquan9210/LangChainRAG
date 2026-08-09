@@ -5,14 +5,19 @@
       <div class="empty-icon">🛒</div>
       <h2>电商知识库智能问答</h2>
       <p>选择左侧会话，或新建会话开始提问</p>
-      <p class="empty-tip">例如：这款手机支持快充吗？支持无线充电吗？</p>
+      <div class="empty-tips">
+        <span class="tip-chip">这款手机支持快充吗？</span>
+        <span class="tip-chip">电池续航怎么样？</span>
+        <span class="tip-chip">手机防水吗？</span>
+      </div>
     </div>
 
     <template v-else>
       <!-- 消息列表 -->
       <div ref="msgListRef" class="msg-list">
         <div v-if="chatStore.loadingHistory" class="msg-loading">
-          <el-icon class="is-loading"><Loading /></el-icon>&nbsp;正在加载历史消息...
+          <el-icon class="is-loading"><Loading /></el-icon>
+          <span>正在加载历史消息…</span>
         </div>
 
         <template v-for="msg in chatStore.messages" :key="msg.id ?? msg._key">
@@ -22,19 +27,17 @@
           </div>
           <!-- AI 消息 -->
           <div v-else class="msg-row assistant-row">
-            <el-avatar :size="32" class="assistant-avatar">AI</el-avatar>
+            <el-avatar :size="30" class="assistant-avatar">AI</el-avatar>
             <div class="assistant-body">
               <div class="bubble assistant-bubble">
-                <!-- 流式生成中的光标 -->
                 <MarkdownRenderer v-if="msg.content" :content="msg.content" :on-citation-click="handleCitationClick" />
                 <span v-else-if="msg.status === 'streaming'" class="thinking">
                   <span class="dot"></span><span class="dot"></span><span class="dot"></span>
                 </span>
                 <span v-else class="empty-msg">（无内容）</span>
               </div>
-              <!-- 引用来源区 -->
               <div v-if="msg.citations && msg.citations.length > 0" class="citations-area">
-                <span class="citations-label">📎 引用来源</span>
+                <span class="citations-label">引用来源</span>
                 <div class="citation-tags">
                   <el-popover
                     v-for="(c, i) in msg.citations"
@@ -44,7 +47,7 @@
                     trigger="click"
                   >
                     <template #reference>
-                      <span class="citation-tag">{{ i + 1 }}. {{ c.doc_name }}</span>
+                      <span class="citation-tag"><span class="tag-num">{{ i + 1 }}</span>{{ c.doc_name }}</span>
                     </template>
                     <CitationCard :citation="c" />
                   </el-popover>
@@ -55,28 +58,29 @@
           </div>
         </template>
 
-        <!-- 空会话提示 -->
         <div v-if="!chatStore.loadingHistory && chatStore.messages.length === 0" class="no-messages">
-          开始你的第一轮问答吧！
+          开始你的第一轮问答吧
         </div>
       </div>
 
       <!-- 输入区 -->
       <div class="input-area">
-        <el-input
-          v-model="inputText"
-          type="textarea"
-          :rows="3"
-          resize="none"
-          placeholder="请输入你想了解的商品问题，Enter 发送，Shift+Enter 换行"
-          :disabled="chatStore.streaming"
-          @keydown.enter.exact.prevent="sendMessage"
-        />
-        <div class="input-footer">
-          <span class="input-hint">回答将引用知识库内容作为参考</span>
-          <el-button type="primary" :loading="chatStore.streaming" :disabled="!inputText.trim()" @click="sendMessage">
-            发送
-          </el-button>
+        <div class="input-box">
+          <el-input
+            v-model="inputText"
+            type="textarea"
+            :rows="2"
+            resize="none"
+            placeholder="请输入你想了解的商品问题，Enter 发送，Shift+Enter 换行"
+            :disabled="chatStore.streaming"
+            @keydown.enter.exact.prevent="sendMessage"
+          />
+          <div class="input-footer">
+            <span class="input-hint">回答将引用知识库内容作为参考</span>
+            <el-button type="primary" class="send-btn" :loading="chatStore.streaming" :disabled="!inputText.trim()" @click="sendMessage">
+              <span v-if="!chatStore.streaming">发送</span>
+            </el-button>
+          </div>
         </div>
       </div>
     </template>
@@ -176,7 +180,7 @@ const sendMessage = async () => {
   )
 }
 
-// 点击引用角标：弹出引用卡片（用 ElMessageBox 或弹窗展示）
+// 点击引用角标：弹出引用卡片
 const citationDialog = ref(false)
 const citationTarget = ref(null)
 const handleCitationClick = (num) => {
@@ -196,88 +200,118 @@ const handleCitationClick = (num) => {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: #f5f7fa;
+  background: var(--color-paper-0);
 }
 
-/* 空状态 */
+/* ===== 空状态 ===== */
 .chat-empty {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: var(--space-4);
+  padding: var(--space-8);
 }
 .empty-icon {
-  font-size: 64px;
+  font-size: 56px;
+  opacity: 0.9;
 }
 .chat-empty h2 {
-  font-size: 22px;
-  color: #374151;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-ink-1);
 }
 .chat-empty p {
-  color: #9ca3af;
-  font-size: 14px;
+  color: var(--color-ink-3);
+  font-size: var(--text-sm);
 }
-.empty-tip {
-  padding: 8px 16px;
-  background: #fff;
-  border-radius: 20px;
-  color: #6b7280 !important;
+.empty-tips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.tip-chip {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  background: var(--color-paper-1);
+  border: var(--rule-hair);
+  border-radius: var(--radius-full);
+  cursor: default;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.tip-chip:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
 }
 
-/* 消息列表 */
+/* ===== 消息列表 ===== */
 .msg-list {
   flex: 1;
   overflow-y: auto;
-  padding: 20px 24px;
+  padding: var(--space-6) var(--space-8);
+  scroll-behavior: smooth;
 }
 .msg-loading,
 .no-messages {
   text-align: center;
-  color: #9ca3af;
-  font-size: 14px;
-  padding: 20px;
+  color: var(--color-ink-3);
+  font-size: var(--text-sm);
+  padding: var(--space-6);
 }
 .msg-row {
   display: flex;
-  margin-bottom: 20px;
+  margin-bottom: var(--space-6);
+  animation: msg-in var(--dur-normal) var(--ease-out);
+}
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .user-row {
   justify-content: flex-end;
 }
 .assistant-row {
   justify-content: flex-start;
-  gap: 10px;
+  gap: var(--space-3);
 }
 .assistant-avatar {
-  background: #409eff;
+  background: var(--color-accent);
   flex-shrink: 0;
-  margin-top: 4px;
+  margin-top: 2px;
+  font-weight: 600;
+  font-size: var(--text-xs);
 }
 .assistant-body {
-  max-width: 78%;
+  max-width: 76%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .bubble {
-  padding: 12px 16px;
-  border-radius: 12px;
-  font-size: 14px;
-  line-height: 1.7;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  line-height: 1.75;
+  box-shadow: var(--shadow-sm);
 }
 .user-bubble {
   max-width: 70%;
-  background: #409eff;
-  color: #fff;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
   border-top-right-radius: 4px;
 }
 .assistant-bubble {
-  background: #fff;
+  background: var(--color-paper-1);
+  border: var(--rule-hair);
   border-top-left-radius: 4px;
-  min-width: 60px;
+  min-width: 80px;
 }
 .thinking {
   display: inline-flex;
@@ -285,73 +319,122 @@ const handleCitationClick = (num) => {
   padding: 4px 0;
 }
 .dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #409eff;
+  background: var(--color-accent);
   animation: blink 1.2s infinite;
 }
-.dot:nth-child(2) {
-  animation-delay: 0.2s;
-}
-.dot:nth-child(3) {
-  animation-delay: 0.4s;
-}
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
 @keyframes blink {
-  0%, 80%, 100% { opacity: 0.3; }
+  0%, 80%, 100% { opacity: 0.25; }
   40% { opacity: 1; }
 }
 .empty-msg {
-  color: #9ca3af;
+  color: var(--color-ink-3);
 }
 
-/* 引用来源 */
+/* ===== 引用来源 ===== */
 .citations-area {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
+  padding-left: var(--space-2);
 }
 .citations-label {
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink-3);
+  letter-spacing: 0.02em;
 }
 .citation-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-2);
 }
 .citation-tag {
-  padding: 4px 10px;
-  background: #fff;
-  border: 1px solid #d9ecff;
-  color: #409eff;
-  border-radius: 12px;
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 3px 4px;
+  background: var(--color-paper-0);
+  border: var(--rule-hair);
+  color: var(--color-ink-2);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all var(--dur-fast) var(--ease-out);
 }
 .citation-tag:hover {
-  background: #ecf5ff;
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.tag-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-full);
 }
 .fail-tip {
-  font-size: 12px;
-  color: #f56c6c;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
 }
 
-/* 输入区 */
+/* ===== 输入区 ===== */
 .input-area {
-  padding: 16px 24px 20px;
-  border-top: 1px solid #e5e7eb;
-  background: #fff;
+  padding: var(--space-4) var(--space-8) var(--space-6);
+}
+.input-box {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: var(--space-3);
+  background: var(--color-paper-1);
+  border: var(--rule-hair);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.input-box:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 .input-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 10px;
+  margin-top: var(--space-2);
+  padding: 0 var(--space-2);
 }
 .input-hint {
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--text-xs);
+  color: var(--color-ink-3);
+}
+.send-btn {
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-6);
+  font-weight: 600;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 768px) {
+  .msg-list {
+    padding: var(--space-4);
+  }
+  .assistant-body {
+    max-width: 88%;
+  }
+  .input-area {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
 }
 </style>
